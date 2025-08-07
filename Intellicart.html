@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kayy Mart — Dark Retail Shopping Demo (INR)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: {
+              900: '#0b1020',
+              800: '#101528',
+              700: '#151b34',
+            },
+            brand: {
+              500: '#7c3aed',
+              400: '#8b5cf6',
+              300: '#a78bfa',
+            },
+            accent: {
+              500: '#22d3ee',
+              400: '#38bdf8',
+            },
+          },
+          boxShadow: {
+            glow: '0 0 0 2px rgba(124,58,237,0.25), 0 0 30px rgba(124,58,237,0.25)'
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui']
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth UI feel */
+    * { -webkit-tap-highlight-color: transparent; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-base-900 text-white font-sans selection:bg-brand-500 selection:text-white">
+  <!-- Demo banner -->
+  <div id="demoBanner" class="w-full text-sm bg-brand-500/10 border-b border-brand-500/30 text-brand-300 px-4 py-2 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand-500/30 text-brand-300">ℹ️</span>
+      <span>This is a demo. Products are sample data (no live Google APIs). Accounts, Face ID, and payments are simulated.</span>
+    </div>
+    <button class="px-3 py-1 rounded-md bg-white/10 hover:bg-white/20" onclick="document.getElementById('demoBanner').style.display='none'">Dismiss</button>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-gradient-to-b from-base-900 via-base-900/95 to-base-900/70 backdrop-blur border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+      <!-- Brand -->
+      <button class="group flex items-center gap-3" onclick="showView('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-400 flex items-center justify-center shadow-glow">
+          <span class="text-xl">🛍️</span>
+        </div>
+        <div>
+          <div class="text-xl font-extrabold tracking-tight group-hover:text-brand-300 transition">Kayy Mart</div>
+          <div class="text-xs text-white/50">Modern shopping, dark & delightful</div>
+        </div>
+      </button>
+
+      <!-- Search -->
+      <div class="flex-1">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Search products..."
+                 class="w-full bg-base-800/80 border border-white/10 rounded-xl py-3 pl-11 pr-4 placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+                 oninput="applyFilters()" />
+          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">🔎</div>
+        </div>
+      </div>
+
+      <!-- Nav quick links -->
+      <nav class="hidden md:flex items-center gap-2">
+        <button onclick="showView('shop')" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10">Shop</button>
+        <button onclick="showView('wishlist')" class="relative px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10">
+          ❤️ Wishlist
+          <span id="wishCount" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-brand-500/30 text-brand-300">0</span>
+        </button>
+        <button onclick="showView('compare')" class="relative px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10">
+          🧪 Compare
+          <span id="compareCount" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-accent-500/20 text-accent-400">0</span>
+        </button>
+        <button onclick="showView('cart')" class="relative px-4 py-2 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-300">
+          🛒 Cart
+          <span id="cartCount" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-brand-500/40 text-white">0</span>
+        </button>
+      </nav>
+
+      <!-- Account dropdown -->
+      <div class="relative">
+        <button onclick="toggleUserMenu()" class="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 flex items-center gap-2">
+          <span id="userStatus">Guest</span>
+          <span>▾</span>
+        </button>
+        <div id="userMenu" class="absolute right-0 mt-2 w-48 rounded-xl glass border border-white/10 hidden overflow-hidden">
+          <button class="w-full text-left px-4 py-3 hover:bg-white/10" onclick="showView('accounts')">Accounts</button>
+          <button class="w-full text-left px-4 py-3 hover:bg-white/10" onclick="showView('admin')">Admin Dashboard</button>
+          <button class="w-full text-left px-4 py-3 hover:bg-white/10" onclick="showView('sell')">Sell an item</button>
+          <button class="w-full text-left px-4 py-3 hover:bg-white/10" onclick="showView('cart')">View Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary controls -->
+    <div class="max-w-7xl mx-auto px-4 pb-4 flex flex-wrap items-center gap-2">
+      <div id="categoryChips" class="flex gap-2 overflow-x-auto hide-scrollbar py-1"></div>
+      <div class="ml-auto flex items-center gap-2">
+        <select id="sortSelect" class="bg-base-800/80 border border-white/10 rounded-lg px-3 py-2"
+                onchange="applyFilters()">
+          <option value="pop">Sort: Popular</option>
+          <option value="plh">Price: Low to High</option>
+          <option value="phl">Price: High to Low</option>
+          <option value="rate">Rating</option>
+        </select>
+        <button onclick="resetFilters()" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <!-- HOME -->
+    <section id="view-home" class="min-h-[70vh] flex items-center">
+      <div class="w-full grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 text-brand-300 border border-brand-500/30 mb-4">
+            <span>✨</span> <span>Dark Retail Experience</span>
+          </div>
+          <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+            Shop smarter with a sleek, dark experience in ₹
+          </h1>
+          <p class="text-white/70 mt-4">Browse products, wishlist with a tap, compare side-by-side, add to cart, and checkout — all in a polished demo. Accounts, Face ID, and payments are simulated here.</p>
+          <div class="mt-8 flex gap-3">
+            <button onclick="showView('shop')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold shadow-glow hover:opacity-90">Get Started</button>
+            <button onclick="showView('admin')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10">See Admin</button>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="absolute -top-6 -left-6 w-24 h-24 rounded-full bg-brand-500/20 blur-2xl"></div>
+          <div class="absolute -bottom-6 -right-6 w-24 h-24 rounded-full bg-accent-500/20 blur-2xl"></div>
+          <div class="glass border border-white/10 rounded-2xl p-6">
+            <div class="grid grid-cols-3 gap-4">
+              <!-- Hero product tiles -->
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">📱</div>
+                <div class="mt-3 font-semibold">Smartphone X</div>
+                <div class="text-brand-300">₹ 29,999</div>
+              </div>
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">🎧</div>
+                <div class="mt-3 font-semibold">Noise-cancel Headset</div>
+                <div class="text-brand-300">₹ 4,499</div>
+              </div>
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">👟</div>
+                <div class="mt-3 font-semibold">Running Sneakers</div>
+                <div class="text-brand-300">₹ 2,199</div>
+              </div>
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">⌚</div>
+                <div class="mt-3 font-semibold">Fitness Watch</div>
+                <div class="text-brand-300">₹ 3,999</div>
+              </div>
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">💻</div>
+                <div class="mt-3 font-semibold">Ultrabook 14"</div>
+                <div class="text-brand-300">₹ 59,999</div>
+              </div>
+              <div class="rounded-xl bg-base-800/80 p-4">
+                <div class="text-4xl">🍳</div>
+                <div class="mt-3 font-semibold">Non-stick Pan</div>
+                <div class="text-brand-300">₹ 799</div>
+              </div>
+            </div>
+            <div class="text-xs text-white/50 mt-3">Images are emoji placeholders. Real product feeds require external APIs (not included in this demo).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="view-shop" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">Shop</h2>
+        <div class="text-white/60 text-sm">INR pricing • Tap heart to wishlist • Tick to compare</div>
+      </div>
+      <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section id="view-wishlist" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold flex items-center gap-2">❤️ Wishlist</h2>
+        <button class="px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg" onclick="clearWishlist()">Clear all</button>
+      </div>
+      <div id="wishlistGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="view-compare" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">🧪 Compare Products</h2>
+        <button class="px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg" onclick="clearCompare()">Clear selection</button>
+      </div>
+      <div id="compareGrid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- CART -->
+    <section id="view-cart" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">🛒 Your Cart</h2>
+        <button class="px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg" onclick="clearCart()">Empty cart</button>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4" id="cartItems"></div>
+        <div class="glass border border-white/10 rounded-2xl p-5 h-max">
+          <h3 class="font-semibold mb-4">Order Summary</h3>
+          <div class="space-y-2 text-white/80 text-sm" id="cartSummary"></div>
+          <button onclick="goCheckout()" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold shadow-glow hover:opacity-90">Proceed to Checkout</button>
+          <div class="text-xs text-white/50 mt-2">Checkout is a demo — no real payments or personal data collected.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKOUT (Demo) -->
+    <section id="view-checkout" class="hidden">
+      <h2 class="text-2xl font-bold mb-4">🧾 Checkout (Demo)</h2>
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="glass border border-white/10 rounded-2xl p-5 lg:col-span-2">
+          <h3 class="font-semibold mb-3">Delivery</h3>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3">
+              <input type="radio" name="ship" value="standard" checked class="accent-brand-500">
+              <span>Standard (3–5 days) — ₹ 99</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <input type="radio" name="ship" value="express" class="accent-brand-500">
+              <span>Express (1–2 days) — ₹ 199</span>
+            </label>
+          </div>
+          <h3 class="font-semibold mt-6 mb-3">Promo Code</h3>
+          <div class="flex gap-2">
+            <input id="couponInput" placeholder="Enter code (try SAVE10)" class="flex-1 bg-base-800/80 border border-white/10 rounded-lg px-3 py-2">
+            <button onclick="applyCoupon()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20">Apply</button>
+          </div>
+          <div class="text-xs text-white/50 mt-3">No payment details needed in this demo. You'll place a test order.</div>
+        </div>
+        <div class="glass border border-white/10 rounded-2xl p-5 h-max">
+          <h3 class="font-semibold mb-4">Summary</h3>
+          <div id="checkoutSummary" class="space-y-2 text-white/80 text-sm"></div>
+          <button onclick="placeOrder()" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold shadow-glow hover:opacity-90">Place Order (Demo)</button>
+          <div id="orderNote" class="text-xs text-white/50 mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS (Demo) -->
+    <section id="view-accounts" class="hidden">
+      <h2 class="text-2xl font-bold mb-4">👤 Accounts (Demo)</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="glass border border-white/10 rounded-2xl p-6">
+          <div class="text-white/70 text-sm mb-4">These options are simulated in this standalone demo.</div>
+          <div class="space-y-3">
+            <button onclick="demoSignIn('Google')" class="w-full px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20">Sign in with Google (Demo)</button>
+            <button onclick="demoFaceID()" class="w-full px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20">Use Face ID (Demo)</button>
+            <button onclick="demoSignUp()" class="w-full px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20">Sign up (Demo)</button>
+            <button onclick="demoSignOut()" class="w-full px-4 py-3 rounded-xl bg-brand-500/20 hover:bg-brand-500/30 text-brand-300">Sign out</button>
+          </div>
+          <div id="accountStatus" class="mt-4 text-white/70"></div>
+        </div>
+        <div class="glass border border-white/10 rounded-2xl p-6">
+          <h3 class="font-semibold mb-2">Your Profile (Demo)</h3>
+          <div id="profileBox" class="text-white/70 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD (Demo Analytics) -->
+    <section id="view-admin" class="hidden">
+      <h2 class="text-2xl font-bold mb-4">📊 Admin Dashboard (Demo)</h2>
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="glass border border-white/10 rounded-2xl p-6 lg:col-span-2">
+          <h3 class="font-semibold mb-3">Customer Segmentation (Based on current session behavior)</h3>
+          <div id="segmentBadges" class="flex flex-wrap gap-2 mb-4"></div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <div class="text-sm text-white/60 mb-2">Wishlist by Category</div>
+              <div id="chartWishlist" class="space-y-2"></div>
+            </div>
+            <div>
+              <div class="text-sm text-white/60 mb-2">Cart by Category</div>
+              <div id="chartCart" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass border border-white/10 rounded-2xl p-6">
+          <h3 class="font-semibold mb-3">Quick Stats</h3>
+          <div id="quickStats" class="space-y-3 text-white/80"></div>
+        </div>
+      </div>
+      <div class="text-xs text-white/50 mt-4">Analytics are computed locally from your clicks in this session.</div>
+    </section>
+
+    <!-- SELL AN ITEM -->
+    <section id="view-sell" class="hidden">
+      <h2 class="text-2xl font-bold mb-4">📦 Sell an Item</h2>
+      <div class="glass border border-white/10 rounded-2xl p-6 max-w-3xl">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-white/60 mb-1">Product name</label>
+            <input id="sellName" class="w-full bg-base-800/80 border border-white/10 rounded-lg px-3 py-2" placeholder="e.g., Vintage Headphones">
+          </div>
+          <div>
+            <label class="block text-sm text-white/60 mb-1">Category</label>
+            <select id="sellCategory" class="w-full bg-base-800/80 border border-white/10 rounded-lg px-3 py-2">
+              <option>Electronics</option>
+              <option>Fashion</option>
+              <option>Home & Kitchen</option>
+              <option>Accessories</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-white/60 mb-1">Price (₹)</label>
+            <input id="sellPrice" type="number" min="1" class="w-full bg-base-800/80 border border-white/10 rounded-lg px-3 py-2" placeholder="e.g., 1499">
+          </div>
+          <div>
+            <label class="block text-sm text-white/60 mb-1">Condition</label>
+            <select id="sellCondition" class="w-full bg-base-800/80 border border-white/10 rounded-lg px-3 py-2">
+              <option>New</option>
+              <option>Like New</option>
+              <option>Good</option>
+              <option>Used</option>
+            </select>
+          </div>
+        </div>
+        <label class="block text-sm text-white/60 mt-4 mb-1">Description</label>
+        <textarea id="sellDesc" class="w-full bg-base-800/80 border border-white/10 rounded-lg px-3 py-2" rows="3" placeholder="Short details (optional)"></textarea>
+        <div class="flex items-center gap-3 mt-5">
+          <button onclick="addSellerItem()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold shadow-glow hover:opacity-90">Add to Marketplace</button>
+          <div id="sellNote" class="text-sm text-white/60"></div>
+        </div>
+        <div class="text-xs text-white/50 mt-3">Images/uploads not included in this demo.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chatbot -->
+  <button id="chatToggle" onclick="toggleChat()" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold shadow-glow hover:opacity-90">Chat</button>
+  <div id="chatPanel" class="fixed bottom-20 right-5 z-50 w-80 max-w-[90vw] glass border border-white/10 rounded-2xl p-4 hidden">
+    <div class="flex items-center justify-between">
+      <div class="font-semibold">Kayy Assistant</div>
+      <button class="text-white/60 hover:text-white" onclick="toggleChat()">✖</button>
+    </div>
+    <div id="chatBody" class="mt-3 h-64 overflow-y-auto hide-scrollbar space-y-3">
+      <div class="text-sm text-white/70">Hi! Ask me about wishlist, compare, cart, checkout, shipping, returns, or selling.</div>
+    </div>
+    <div class="mt-3 flex gap-2">
+      <input id="chatInput" class="flex-1 bg-base-800/80 border border-white/10 rounded-lg px-3 py-2" placeholder="Type your question..." onkeydown="if(event.key==='Enter'){sendChat()}">
+      <button onclick="sendChat()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // ----- Utilities -----
+    const fmtINR = (n) => '₹ ' + (n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise(r=>setTimeout(r,ms));
+
+    // ----- Sample Data -----
+    const BASE_PRODUCTS = [
+      { id:'p1',  name:'Smartphone X', brand:'Nova', category:'Electronics', price:29999, rating:4.6, emoji:'📱', specs:{Storage:'128GB', Color:'Obsidian', Warranty:'1 Year'} },
+      { id:'p2',  name:'Ultrabook 14"', brand:'Aero', category:'Electronics', price:59999, rating:4.5, emoji:'💻', specs:{RAM:'16GB', Storage:'512GB SSD', Weight:'1.2kg'} },
+      { id:'p3',  name:'Noise-cancel Headset', brand:'Aura', category:'Accessories', price:4499, rating:4.3, emoji:'🎧', specs:{Battery:'30h', Mic:'Dual', Type:'Over-ear'} },
+      { id:'p4',  name:'Fitness Watch', brand:'Pulse', category:'Accessories', price:3999, rating:4.2, emoji:'⌚', specs:{Waterproof:'Yes', GPS:'Yes', Battery:'7d'} },
+      { id:'p5',  name:'Running Sneakers', brand:'Stride', category:'Fashion', price:2199, rating:4.1, emoji:'👟', specs:{Sole:'Rubber', Fit:'Regular', Color:'Black'} },
+      { id:'p6',  name:'Cotton Tee (Pack of 2)', brand:'SoftWear', category:'Fashion', price:799, rating:4.0, emoji:'👕', specs:{Fabric:'100% Cotton', Fit:'Classic', Sizes:'S-XL'} },
+      { id:'p7',  name:'Non-stick Pan 28cm', brand:'ChefPro', category:'Home & Kitchen', price:799, rating:4.2, emoji:'🍳', specs:{Material:'Alloy', Coating:'PFOA-Free', Lid:'No'} },
+      { id:'p8',  name:'Memory Foam Pillow', brand:'Cloud9', category:'Home & Kitchen', price:1299, rating:4.4, emoji:'🛏️', specs:{Cover:'Bamboo', Firmness:'Medium', Size:'60x40cm'} },
+      { id:'p9',  name:'Bluetooth Speaker', brand:'Boom', category:'Electronics', price:2499, rating:4.1, emoji:'🔊', specs:{Waterproof:'IPX7', Battery:'20h', Stereo:'Yes'} },
+      { id:'p10', name:'Backpack 25L', brand:'Trail', category:'Accessories', price:1599, rating:4.2, emoji:'🎒', specs:{Waterproof:'Yes', Pockets:'5', Straps:'Padded'} },
+      { id:'p11', name:'Air Fryer 3.5L', brand:'Crispy', category:'Home & Kitchen', price:4999, rating:4.3, emoji:'🍟', specs:{Power:'1500W', Modes:'8', Basket:'Non-stick'} },
+      { id:'p12', name:'Gaming Mouse', brand:'Swift', category:'Electronics', price:1299, rating:4.5, emoji:'🖱️', specs:{DPI:'16000', Buttons:'7', RGB:'Yes'} },
+    ];
+
+    const CATEGORIES = ['All','Electronics','Fashion','Home & Kitchen','Accessories'];
+
+    // ----- State -----
+    const LS_KEYS = {
+      products: 'km_products',
+      cart: 'km_cart',
+      wishlist: 'km_wishlist',
+      compare: 'km_compare',
+      user: 'km_user',
+      coupon: 'km_coupon'
+    };
+
+    const state = {
+      products: [],
+      cart: {},           // id -> qty
+      wishlist: new Set(),
+      compare: new Set(),
+      user: { signedIn:false, name:'Guest' },
+      coupon: null,
+      analytics: { addToCartCounts:{}, wishlistCounts:{} },
+      filters: { search:'', category:'All', sort:'pop' },
+      view: 'home'
+    };
+
+    // ----- Init -----
+    function loadState() {
+      const p = localStorage.getItem(LS_KEYS.products);
+      const c = localStorage.getItem(LS_KEYS.cart);
+      const w = localStorage.getItem(LS_KEYS.wishlist);
+      const cmp = localStorage.getItem(LS_KEYS.compare);
+      const u = localStorage.getItem(LS_KEYS.user);
+      const cp = localStorage.getItem(LS_KEYS.coupon);
+
+      state.products = p ? JSON.parse(p) : BASE_PRODUCTS.slice();
+      state.cart = c ? JSON.parse(c) : {};
+      state.wishlist = new Set(w ? JSON.parse(w) : []);
+      state.compare = new Set(cmp ? JSON.parse(cmp) : []);
+      state.user = u ? JSON.parse(u) : { signedIn:false, name:'Guest' };
+      state.coupon = cp ? JSON.parse(cp) : null;
+    }
+    function saveState() {
+      localStorage.setItem(LS_KEYS.products, JSON.stringify(state.products));
+      localStorage.setItem(LS_KEYS.cart, JSON.stringify(state.cart));
+      localStorage.setItem(LS_KEYS.wishlist, JSON.stringify([...state.wishlist]));
+      localStorage.setItem(LS_KEYS.compare, JSON.stringify([...state.compare]));
+      localStorage.setItem(LS_KEYS.user, JSON.stringify(state.user));
+      localStorage.setItem(LS_KEYS.coupon, JSON.stringify(state.coupon));
+    }
+
+    // ----- UI Rendering -----
+    function updateHeaderCounts() {
+      $('cartCount').textContent = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      $('wishCount').textContent = state.wishlist.size;
+      $('compareCount').textContent = state.compare.size;
+      $('userStatus').textContent = state.user.signedIn ? state.user.name : 'Guest';
+    }
+
+    function makeCategoryChips() {
+      const box = $('categoryChips');
+      box.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-full border ${state.filters.category===cat?'border-brand-500/50 bg-brand-500/10 text-brand-300':'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}`;
+        btn.textContent = cat;
+        btn.onclick = () => { state.filters.category = cat; applyFilters(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function ratingStars(r) {
+      const full = Math.round(r);
+      return '⭐'.repeat(full) + '☆'.repeat(5-full);
+    }
+
+    function productCard(p) {
+      const inWish = state.wishlist.has(p.id);
+      const inCompare = state.compare.has(p.id);
+      return `
+      <div class="group rounded-2xl bg-base-800/80 border border-white/10 hover:border-brand-500/40 transition overflow-hidden">
+        <div class="p-5">
+          <div class="flex items-start justify-between">
+            <div class="text-5xl">${p.emoji}</div>
+            <button title="Wishlist" onclick="toggleWishlist('${p.id}')" class="rounded-full px-3 py-2 ${inWish?'bg-brand-500/30 text-brand-300':'bg-white/5 text-white/70 hover:bg-white/10'}">❤️</button>
+          </div>
+          <div class="mt-4">
+            <div class="text-sm text-white/50">${p.brand}</div>
+            <div class="font-semibold leading-snug">${p.name}</div>
+            <div class="text-brand-300 mt-1 font-bold">${fmtINR(p.price)}</div>
+            <div class="text-sm text-white/60 mt-1">${ratingStars(p.rating)} <span class="ml-1 text-white/40">${p.rating.toFixed(1)}</span></div>
+            <div class="flex items-center gap-2 text-xs text-white/50 mt-2">
+              ${Object.entries(p.specs).slice(0,3).map(([k,v])=>`<span class="px-2 py-1 rounded bg-white/5">${k}: ${v}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <label class="text-sm flex items-center gap-2">
+              <input type="checkbox" ${inCompare?'checked':''} onchange="toggleCompare('${p.id}', this.checked)" class="accent-accent-500">
+              <span>Compare</span>
+            </label>
+            <button onclick="addToCart('${p.id}')" class="px-4 py-2 rounded-lg bg-gradient-to-r from-brand-500 to-accent-400 text-black font-semibold hover:opacity-90">Add to Cart</button>
+          </div>
+        </div>
+        ${p.seller ? `<div class="px-5 py-2 bg-accent-500/10 text-accent-400 text-xs border-t border-white/5">Seller item</div>`:''}
+      </div>`;
+    }
+
+    function renderProducts(list) {
+      $('productGrid').innerHTML = list.map(productCard).join('') || `<div class="text-white/60">No products found.</div>`;
+    }
+
+    function applyFilters() {
+      state.filters.search = $('searchInput').value.trim().toLowerCase();
+      state.filters.sort = $('sortSelect').value;
+
+      let list = state.products.slice();
+      if (state.filters.category !== 'All') {
+        list = list.filter(p => p.category === state.filters.category);
+      }
+      if (state.filters.search) {
+        list = list.filter(p => (p.name + ' ' + p.brand + ' ' + p.category).toLowerCase().includes(state.filters.search));
+      }
+      switch (state.filters.sort) {
+        case 'plh': list.sort((a,b)=>a.price-b.price); break;
+        case 'phl': list.sort((a,b)=>b.price-a.price); break;
+        case 'rate': list.sort((a,b)=>b.rating-a.rating); break;
+        default: /* pop */ break;
+      }
+      renderProducts(list);
+    }
+
+    function renderWishlist() {
+      const wishList = state.products.filter(p => state.wishlist.has(p.id));
+      $('wishlistGrid').innerHTML = wishList.map(productCard).join('') || `<div class="text-white/60">No items wishlisted yet.</div>`;
+    }
+
+    function renderCompare() {
+      const items = state.products.filter(p => state.compare.has(p.id));
+      if (items.length === 0) {
+        $('compareGrid').innerHTML = `<div class="text-white/60">No products selected. Tick "Compare" on products in Shop.</div>`;
+        return;
+      }
+      $('compareGrid').innerHTML = items.map(p => `
+        <div class="rounded-2xl bg-base-800/80 border border-white/10 p-5">
+          <div class="flex items-start justify-between">
+            <div class="text-5xl">${p.emoji}</div>
+            <button onclick="toggleCompare('${p.id}', false)" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Remove</button>
+          </div>
+          <div class="mt-3">
+            <div class="text-sm text-white/50">${p.brand} • ${p.category}</div>
+            <div class="font-semibold">${p.name}</div>
+            <div class="text-brand-300 font-bold mt-1">${fmtINR(p.price)}</div>
+            <div class="text-sm text-white/60 mt-1">${ratingStars(p.rating)} <span class="ml-1 text-white/40">${p.rating.toFixed(1)}</span></div>
+          </div>
+          <div class="mt-4">
+            <div class="text-white/60 text-sm mb-2">Key Specs</div>
+            <div class="space-y-1 text-sm">
+              ${Object.entries(p.specs).map(([k,v])=>`<div class="flex justify-between gap-4"><span class="text-white/50">${k}</span><span class="font-medium">${v}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      const items = Object.entries(state.cart).map(([id, qty]) => {
+        const p = state.products.find(x => x.id === id);
+        return { ...p, qty };
+      }).filter(Boolean);
+
+      $('cartItems').innerHTML = items.map(item => `
+        <div class="rounded-2xl bg-base-800/80 border border-white/10 p-5 flex items-center gap-4">
+          <div class="text-4xl">${item.emoji}</div>
+          <div class="flex-1">
+            <div class="font-semibold">${item.name}</div>
+            <div class="text-sm text-white/60">${item.brand} • ${item.category}</div>
+            <div class="text-brand-300 font-bold mt-1">${fmtINR(item.price)}</div>
+            <div class="mt-2 flex items-center gap-2">
+              <button class="px-3 py-1 rounded bg-white/10 hover:bg-white/20" onclick="changeQty('${item.id}', -1)">-</button>
+              <span class="min-w-[2ch] text-center">${item.qty}</span>
+              <button class="px-3 py-1 rounded bg-white/10 hover:bg-white/20" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm text-white/60">Total</div>
+            <div class="font-semibold">${fmtINR(item.price * item.qty)}</div>
+            <button class="mt-2 text-red-300 hover:text-red-200 text-sm" onclick="removeFromCart('${item.id}')">Remove</button>
+          </div>
+        </div>
+      `).join('') || `<div class="text-white/60">Your cart is empty.</div>`;
+
+      const subtotal = items.reduce((sum,it)=>sum + it.price*it.qty, 0);
+      const tax = Math.round(subtotal * 0.18);
+      const shipping = items.length ? 99 : 0;
+      const discount = state.coupon==='SAVE10' ? Math.round(subtotal * 0.10) : 0;
+      const total = Math.max(0, subtotal + tax + shipping - discount);
+
+      $('cartSummary').innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>${fmtINR(subtotal)}</span></div>
+        <div class="flex justify-between"><span>GST (18%)</span><span>${fmtINR(tax)}</span></div>
+        <div class="flex justify-between"><span>Shipping</span><span>${fmtINR(shipping)}</span></div>
+        ${discount?`<div class="flex justify-between text-accent-400"><span>Discount</span><span>- ${fmtINR(discount)}</span></div>`:''}
+        <div class="border-t border-white/10 my-2"></div>
+        <div class="flex justify-between font-bold text-lg"><span>Total</span><span>${fmtINR(total)}</span></div>
+      `;
+    }
+
+    function renderCheckout() {
+      // Mirror cart summary with chosen shipping and coupon
+      updateCheckoutSummary();
+    }
+
+    function updateCheckoutSummary() {
+      const items = Object.entries(state.cart).map(([id, qty]) => {
+        const p = state.products.find(x => x.id === id);
+        return { ...p, qty };
+      }).filter(Boolean);
+
+      const subtotal = items.reduce((sum,it)=>sum + it.price*it.qty, 0);
+      const tax = Math.round(subtotal * 0.18);
+      const shipSel = document.querySelector('input[name="ship"]:checked')?.value || 'standard';
+      const shipping = items.length ? (shipSel==='express'?199:99) : 0;
+      const discount = state.coupon==='SAVE10' ? Math.round(subtotal * 0.10) : 0;
+      const total = Math.max(0, subtotal + tax + shipping - discount);
+
+      $('checkoutSummary').innerHTML = `
+        <div class="space-y-1">
+          ${items.map(i=>`<div class="flex justify-between text-sm"><span>${i.name} × ${i.qty}</span><span>${fmtINR(i.price*i.qty)}</span></div>`).join('') || `<div class="text-white/60">No items in cart.</div>`}
+        </div>
+        <div class="border-t border-white/10 my-2"></div>
+        <div class="flex justify-between"><span>Subtotal</span><span>${fmtINR(subtotal)}</span></div>
+        <div class="flex justify-between"><span>GST (18%)</span><span>${fmtINR(tax)}</span></div>
+        <div class="flex justify-between"><span>Shipping</span><span>${fmtINR(shipping)}</span></div>
+        ${discount?`<div class="flex justify-between text-accent-400"><span>Discount</span><span>- ${fmtINR(discount)}</span></div>`:''}
+        <div class="border-t border-white/10 my-2"></div>
+        <div class="flex justify-between font-bold text-lg"><span>Total</span><span>${fmtINR(total)}</span></div>
+      `;
+    }
+
+    function renderAdmin() {
+      const wishItems = state.products.filter(p=>state.wishlist.has(p.id));
+      const cartItems = Object.entries(state.cart).map(([id, qty]) => {
+        const p = state.products.find(x=>x.id===id);
+        return {...p, qty};
+      }).filter(Boolean);
+
+      // Category counts
+      const catCount = (arr) => arr.reduce((m,p)=>{ m[p.category] = (m[p.category]||0) + (p.qty||1); return m; }, {});
+      const wC = catCount(wishItems);
+      const cC = catCount(cartItems);
+
+      // Build charts
+      const chart = (map) => {
+        const max = Math.max(1, ...Object.values(map));
+        const cats = CATEGORIES.filter(c=>c!=='All');
+        return cats.map(cat => {
+          const val = map[cat]||0;
+          const pct = Math.round((val/max)*100);
+          return `
+            <div class="text-sm">
+              <div class="flex justify-between mb-1"><span class="text-white/60">${cat}</span><span class="text-white/80">${val}</span></div>
+              <div class="h-2.5 bg-white/5 rounded">
+                <div class="h-2.5 rounded bg-gradient-to-r from-brand-500 to-accent-400" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+      $('chartWishlist').innerHTML = chart(wC);
+      $('chartCart').innerHTML = chart(cC);
+
+      // Segmentation
+      const combined = [...wishItems, ...cartItems];
+      const avgPrice = combined.length ? Math.round(combined.reduce((a,p)=>a+p.price,0)/combined.length) : 0;
+      const hasCompare = state.compare.size >= 2;
+      const budget = avgPrice && avgPrice < 2000;
+      const premium = avgPrice >= 2000 && avgPrice < 10000 ? false : avgPrice >= 10000;
+      const segs = [];
+      if (budget) segs.push({label:'Budget-leaning', color:'bg-accent-500/20 text-accent-400'});
+      if (premium) segs.push({label:'Premium-seeking', color:'bg-brand-500/20 text-brand-300'});
+      if (hasCompare) segs.push({label:'Comparison-focused', color:'bg-white/10 text-white/80'});
+      if (!segs.length) segs.push({label:'Explorer', color:'bg-white/10 text-white/80'});
+      $('segmentBadges').innerHTML = segs.map(s=>`<span class="px-3 py-1 rounded-full ${s.color} border border-white/10">${s.label}</span>`).join('');
+
+      // Quick stats
+      const cartSum = cartItems.reduce((a,p)=>a+p.price*p.qty,0);
+      const wishAvg = wishItems.length ? Math.round(wishItems.reduce((a,p)=>a+p.price,0)/wishItems.length) : 0;
+      const topCat = Object.entries(wC).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+      $('quickStats').innerHTML = `
+        <div class="flex justify-between"><span>Items in Cart</span><span>${Object.values(state.cart).reduce((a,b)=>a+b,0)}</span></div>
+        <div class="flex justify-between"><span>Cart Value</span><span>${fmtINR(cartSum)}</span></div>
+        <div class="flex justify-between"><span>Wishlist Count</span><span>${wishItems.length}</span></div>
+        <div class="flex justify-between"><span>Wishlist Avg Price</span><span>${fmtINR(wishAvg)}</span></div>
+        <div class="flex justify-between"><span>Top Wishlist Category</span><span>${topCat}</span></div>
+      `;
+    }
+
+    // ----- Actions -----
+    function toggleWishlist(id) {
+      if (state.wishlist.has(id)) {
+        state.wishlist.delete(id);
+      } else {
+        state.wishlist.add(id);
+        state.analytics.wishlistCounts[id] = (state.analytics.wishlistCounts[id]||0) + 1;
+      }
+      saveState();
+      updateHeaderCounts();
+      // Refresh visible grids if relevant
+      if (!$('view-shop').classList.contains('hidden')) applyFilters();
+      if (!$('view-wishlist').classList.contains('hidden')) renderWishlist();
+      if (!$('view-compare').classList.contains('hidden')) renderCompare();
+      if (!$('view-admin').classList.contains('hidden')) renderAdmin();
+    }
+
+    function toggleCompare(id, checked) {
+      if (checked) {
+        if (state.compare.size >= 3) {
+          alert('You can compare up to 3 items at once.');
+          applyFilters(); // revert checkbox
+          return;
+        }
+        state.compare.add(id);
+      } else {
+        state.compare.delete(id);
+      }
+      saveState();
+      updateHeaderCounts();
+      if (!$('view-shop').classList.contains('hidden')) applyFilters();
+      if (!$('view-compare').classList.contains('hidden')) renderCompare();
+    }
+
+    function addToCart(id) {
+      state.cart[id] = (state.cart[id]||0) + 1;
+      state.analytics.addToCartCounts[id] = (state.analytics.addToCartCounts[id]||0) + 1;
+      saveState();
+      updateHeaderCounts();
+      if (!$('view-cart').classList.contains('hidden')) renderCart();
+      if (!$('view-admin').classList.contains('hidden')) renderAdmin();
+      // subtle feedback
+      const btns = Array.from(document.querySelectorAll(`button[onclick="addToCart('${id}')"]`));
+      btns.forEach(b=>{ b.classList.add('ring-2','ring-brand-500'); setTimeout(()=>b.classList.remove('ring-2','ring-brand-500'), 400); });
+    }
+
+    function changeQty(id, delta) {
+      if (!(id in state.cart)) return;
+      state.cart[id] += delta;
+      if (state.cart[id] <= 0) delete state.cart[id];
+      saveState();
+      updateHeaderCounts();
+      renderCart();
+      if (!$('view-checkout').classList.contains('hidden')) updateCheckoutSummary();
+    }
+
+    function removeFromCart(id) {
+      delete state.cart[id];
+      saveState();
+      updateHeaderCounts();
+      renderCart();
+      if (!$('view-checkout').classList.contains('hidden')) updateCheckoutSummary();
+    }
+
+    function clearCart() {
+      state.cart = {};
+      saveState();
+      updateHeaderCounts();
+      renderCart();
+      if (!$('view-checkout').classList.contains('hidden')) updateCheckoutSummary();
+    }
+    function clearWishlist() {
+      state.wishlist.clear();
+      saveState();
+      updateHeaderCounts();
+      renderWishlist();
+      if (!$('view-shop').classList.contains('hidden')) applyFilters();
+      if (!$('view-admin').classList.contains('hidden')) renderAdmin();
+    }
+    function clearCompare() {
+      state.compare.clear();
+      saveState();
+      updateHeaderCounts();
+      renderCompare();
+      if (!$('view-shop').classList.contains('hidden')) applyFilters();
+    }
+
+    function goCheckout() {
+      showView('checkout');
+    }
+    function applyCoupon() {
+      const code = $('couponInput').value.trim().toUpperCase();
+      if (!code) { state.coupon = null; saveState(); updateCheckoutSummary(); $('orderNote').textContent=''; return; }
+      if (code === 'SAVE10') {
+        state.coupon = code;
+        $('orderNote').textContent = 'Applied SAVE10: 10% off subtotal';
+      } else {
+        state.coupon = null;
+        $('orderNote').textContent = 'Invalid code';
+      }
+      saveState();
+      updateCheckoutSummary();
+      renderCart();
+    }
+
+    async function placeOrder() {
+      const itemsCount = Object.values(state.cart).reduce((a,b)=>a+b,0);
+      if (!itemsCount) { alert('Your cart is empty.'); return; }
+      const btn = Array.from(document.querySelectorAll('#view-checkout button')).find(b=>b.textContent.includes('Place Order'));
+      if (btn) { btn.disabled = true; btn.textContent = 'Placing order...'; }
+      await sleep(900);
+      const orderId = 'KAYY-' + Math.floor(100000 + Math.random()*900000);
+      $('orderNote').textContent = `Success! Your test order ${orderId} has been placed.`;
+      clearCart();
+      if (btn) { btn.disabled = false; btn.textContent = 'Place Order (Demo)'; }
+    }
+
+    // Accounts (Demo)
+    function demoSignIn(provider) {
+      state.user = { signedIn:true, name:`${provider} User` };
+      saveState();
+      $('accountStatus').textContent = `Signed in as ${state.user.name} (Demo).`;
+      updateHeaderCounts();
+      renderProfile();
+    }
+    function demoFaceID() {
+      alert('Face ID is simulated in this demo environment.');
+      state.user = { signedIn:true, name:'Face ID User' };
+      saveState();
+      updateHeaderCounts();
+      renderProfile();
+      $('accountStatus').textContent = `Signed in with Face ID (Demo).`;
+    }
+    function demoSignUp() {
+      alert('Sign-up is simulated. Creating a demo account...');
+      state.user = { signedIn:true, name:'New Demo User' };
+      saveState();
+      updateHeaderCounts();
+      renderProfile();
+      $('accountStatus').textContent = `Signed up as ${state.user.name} (Demo).`;
+    }
+    function demoSignOut() {
+      state.user = { signedIn:false, name:'Guest' };
+      saveState();
+      updateHeaderCounts();
+      renderProfile();
+      $('accountStatus').textContent = `Signed out.`;
+    }
+    function renderProfile() {
+      $('profileBox').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">👤</div>
+          <div>
+            <div class="font-semibold">${state.user.name}</div>
+            <div class="text-xs text-white/50">${state.user.signedIn ? 'Signed in (Demo)' : 'Not signed in'}</div>
+          </div>
+        </div>
+        <div class="mt-3 text-xs text-white/50">In a real app, this is where secure account details would appear.</div>
+      `;
+    }
+
+    // Sell
+    function addSellerItem() {
+      const name = $('sellName').value.trim();
+      const category = $('sellCategory').value;
+      const price = parseInt($('sellPrice').value,10);
+      const condition = $('sellCondition').value;
+      if (!name || !price) {
+        $('sellNote').textContent = 'Please enter at least a name and price.';
+        return;
+      }
+      const id = 's' + Date.now();
+      const newItem = {
+        id, name, brand: condition, category, price, rating: 4.0,
+        emoji: category==='Electronics'?'🔌':category==='Fashion'?'🧥':category==='Home & Kitchen'?'🧂':category==='Accessories'?'🎁':'📦',
+        specs: { Condition: condition, Seller:'Individual' }, seller:true
+      };
+      state.products.unshift(newItem);
+      saveState();
+      $('sellNote').textContent = 'Item added! Check it at the top of Shop.';
+      $('sellName').value=''; $('sellPrice').value=''; $('sellDesc').value='';
+      showView('shop');
+    }
+
+    // Router
+    function showView(view) {
+      state.view = view;
+      const ids = ['home','shop','wishlist','compare','cart','checkout','accounts','admin','sell'];
+      ids.forEach(v => {
+        const el = $('view-' + v);
+        if (!el) return;
+        if (v === view) el.classList.remove('hidden'); else el.classList.add('hidden');
+      });
+
+      // Render per view
+      if (view==='shop') { applyFilters(); }
+      if (view==='wishlist') { renderWishlist(); }
+      if (view==='compare') { renderCompare(); }
+      if (view==='cart') { renderCart(); }
+      if (view==='checkout') { renderCheckout(); }
+      if (view==='accounts') { renderProfile(); }
+      if (view==='admin') { renderAdmin(); }
+    }
+
+    // Header menu
+    function toggleUserMenu() {
+      $('userMenu').classList.toggle('hidden');
+      setTimeout(()=>document.addEventListener('click', closeMenuOnce, { once:true }), 0);
+      function closeMenuOnce(e) {
+        if (!e.target.closest('#userMenu') && !e.target.closest('[onclick="toggleUserMenu()"]')) {
+          $('userMenu').classList.add('hidden');
+        }
+      }
+    }
+
+    function resetFilters() {
+      $('searchInput').value = '';
+      $('sortSelect').value = 'pop';
+      state.filters = { search:'', category:'All', sort:'pop' };
+      makeCategoryChips();
+      applyFilters();
+    }
+
+    // Chatbot
+    function toggleChat() {
+      $('chatPanel').classList.toggle('hidden');
+      if (!$('chatPanel').classList.contains('hidden')) {
+        const body = $('chatBody');
+        body.scrollTop = body.scrollHeight;
+      }
+    }
+    function addChatBubble(text, from='bot') {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex ' + (from==='user' ? 'justify-end' : 'justify-start');
+      wrap.innerHTML = `
+        <div class="${from==='user'?'bg-brand-500/20 text-brand-300':'bg-white/10 text-white/80'} px-3 py-2 rounded-xl max-w-[80%]">
+          ${text}
+        </div>
+      `;
+      $('chatBody').appendChild(wrap);
+      $('chatBody').scrollTop = $('chatBody').scrollHeight;
+    }
+    function sendChat() {
+      const q = $('chatInput').value.trim();
+      if (!q) return;
+      $('chatInput').value = '';
+      addChatBubble(q, 'user');
+      setTimeout(()=>addChatBubble(chatAnswer(q)), 300);
+    }
+    function chatAnswer(q) {
+      const t = q.toLowerCase();
+      if (t.includes('wishlist')) return 'Tap the heart on any product to save it. See them under the Wishlist page.';
+      if (t.includes('compare')) return 'Tick “Compare” on up to 3 items, then open the Compare page to view them side-by-side.';
+      if (t.includes('cart')) return 'Use “Add to Cart” on product cards. Open the Cart to adjust quantities or remove items.';
+      if (t.includes('checkout') || t.includes('payment')) return 'Checkout here is a safe demo. You can place a test order without entering any payment details.';
+      if (t.includes('shipping')) return 'Standard shipping is 3–5 days (₹99), express is 1–2 days (₹199) — demo values.';
+      if (t.includes('return')) return 'We offer a 30-day return window in this demo scenario.';
+      if (t.includes('account') || t.includes('google') || t.includes('face')) return 'Accounts, Google sign-in, and Face ID are simulated here. Try them on the Accounts page to see how they feel.';
+      if (t.includes('sell')) return 'Open the Sell page, fill in details, and add your item. It will appear at the top of Shop with a “Seller item” tag.';
+      if (t.includes('price')) return 'All prices are shown in INR. You’ll see the full total with GST and shipping in the Cart or Checkout.';
+      return 'I can help with wishlist, compare, cart, checkout, shipping, returns, accounts (demo), or selling. What would you like to do?';
+    }
+
+    // Setup
+    function init() {
+      loadState();
+      makeCategoryChips();
+      updateHeaderCounts();
+      applyFilters();
+      showView('home');
+
+      // Update checkout summary when shipping changes
+      document.addEventListener('change', (e)=>{
+        if (e.target && e.target.name === 'ship') updateCheckoutSummary();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b720b2b4203e92',t:'MTc1NDU3MzQxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
